@@ -15,6 +15,15 @@ public class McpServerDto : IHasAuth, IHasCustomHeaders
     [Display(Name = "Description")]
     public string Description { get; set; }
 
+    // \A...\z anchors the whole string (plain $ would also match before a trailing newline)
+    [MaxLength(64, ErrorMessage = "Tool prefix cannot exceed 64 characters")]
+    [RegularExpression(
+        @"\A[A-Za-z0-9_-]*\z",
+        ErrorMessage = "Tool prefix can only contain letters, numbers, underscores and hyphens"
+    )]
+    [Display(Name = "Tool Prefix")]
+    public string ToolPrefix { get; set; }
+
     [Required(ErrorMessage = "Transport Type is required")]
     [Display(Name = "Transport Type")]
     public McpTransportType? TransportType { get; set; }

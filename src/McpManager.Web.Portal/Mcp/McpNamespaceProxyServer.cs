@@ -65,7 +65,7 @@ public class McpNamespaceProxyServer
         var tools = nsTools
             .Select(nst => new Tool
             {
-                Name = nst.NameOverride ?? nst.McpTool.Name,
+                Name = GetEffectiveName(nst),
                 Description =
                     nst.DescriptionOverride
                     ?? nst.McpTool.CustomDescription
@@ -100,8 +100,8 @@ public class McpNamespaceProxyServer
 
         var nsTools = await GetEnabledNamespaceTools(ns, cancellationToken);
 
-        // Find tool by effective name (override name or original name)
-        var nsTool = nsTools.FirstOrDefault(t => (t.NameOverride ?? t.McpTool.Name) == toolName);
+        // Find tool by effective name (override name, or server prefix + original name)
+        var nsTool = nsTools.FirstOrDefault(t => GetEffectiveName(t) == toolName);
 
         if (nsTool == null)
         {
@@ -157,6 +157,17 @@ public class McpNamespaceProxyServer
 
         return new CallToolResult { Content = content };
     }
+
+    /// <summary>
+    /// The name clients see for a namespace tool. An explicit name override wins and is used as-is;
+    /// otherwise it is the server's tool prefix (if any) followed by the tool's original name.
+    /// </summary>
+    private static string GetEffectiveName(McpNamespaceTool nsTool) =>
+        nsTool.NameOverride
+        ?? McpToolNaming.GetExposedName(
+            nsTool.McpNamespaceServer.McpServer.ToolPrefix,
+            nsTool.McpTool.Name
+        );
 
     private async Task<McpNamespace> GetNamespaceFromRoute()
     {
