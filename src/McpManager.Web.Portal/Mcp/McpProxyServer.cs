@@ -49,7 +49,8 @@ public class McpProxyServer
         var tools = allTools
             .Select(t => new Tool
             {
-                Name = t.Name,
+                // The server's tool prefix (if any) is part of the name clients see
+                Name = McpToolNaming.GetExposedName(t.McpServer.ToolPrefix, t.Name),
                 Description = t.CustomDescription ?? t.Description,
                 InputSchema = McpProxyHelpers.ParseInputSchema(
                     t.CustomInputSchema ?? t.InputSchema
@@ -73,10 +74,14 @@ public class McpProxyServer
             throw new McpProtocolException("Tool name is required", McpErrorCode.InvalidParams);
         }
 
+        // Match on the exposed name (server prefix + tool name)
         var tool = await _toolRepository
             .GetAll()
             .Where(t => t.McpServer.IsActive)
-            .FirstOrDefaultAsync(t => t.Name == toolName, cancellationToken);
+            .FirstOrDefaultAsync(
+                t => ((t.McpServer.ToolPrefix ?? "") + t.Name) == toolName,
+                cancellationToken
+            );
 
         if (tool == null)
         {
@@ -86,18 +91,21 @@ public class McpProxyServer
             );
         }
 
+        // The upstream server only knows the tool by its original (unprefixed) name
+        var originalToolName = tool.Name;
         var apiKeyName = GetApiKeyName();
         var arguments = McpProxyHelpers.ConvertArguments(request.Params?.Arguments);
 
         _logger.LogInformation(
-            "Calling tool {ToolName} on server {ServerName}",
+            "Calling tool {ToolName} (original: {OriginalName}) on server {ServerName}",
             toolName,
+            originalToolName,
             tool.McpServer.Name
         );
 
         var result = await _mcpServerManager.CallTool(
             tool.McpServer,
-            toolName,
+            originalToolName,
             arguments,
             apiKeyName
         );

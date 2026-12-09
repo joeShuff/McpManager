@@ -18,6 +18,10 @@ public class McpServer : IActivable
     [MaxLength(1000)]
     public string Description { get; set; }
 
+    // Prepended to every tool name this server exposes (e.g. "ha_" turns "get_state" into "ha_get_state")
+    [MaxLength(64)]
+    public string ToolPrefix { get; set; }
+
     // Transport
     public McpTransportType TransportType { get; set; } = McpTransportType.Http;
 
