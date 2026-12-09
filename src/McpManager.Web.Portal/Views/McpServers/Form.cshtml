@@ -93,6 +93,10 @@
                             </fieldset>
                         </div>
                         <form-field asp-for="Description" class="col-span-12" />
+                        <form-field asp-for="ToolPrefix" class="col-span-12 md:col-span-6" />
+                        <p class="col-span-12 md:col-span-6 text-xs text-base-content/60 md:self-end md:pb-2">
+                            Optional. Added to the start of every tool name this server exposes, e.g. <code>ha_</code> turns <code>get_state</code> into <code>ha_get_state</code>. Include any separator you want.
+                        </p>
                     </div>
                 </div>
             </div>
@@ -175,6 +179,10 @@
                 <li><strong>Remote (HTTP)</strong> &mdash; provide a URL and optional authentication (Bearer token, Basic auth, or API key)</li>
                 <li><strong>Local (Stdio)</strong> &mdash; run a local command. Use simple mode for npx packages or advanced mode for custom commands</li>
             </ul>
+        </div>
+        <div>
+            <h3 class="font-semibold text-sm mb-1">Tool Prefix</h3>
+            <p class="text-base-content/70">Prepends text to every tool name this server exposes through McpManager, which keeps tools from different servers from clashing. In a namespace, a tool's name override replaces the prefixed name.</p>
         </div>
         <div>
             <h3 class="font-semibold text-sm mb-1">Quick Import</h3>
