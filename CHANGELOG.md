@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Optional per-server tool prefix. Set it on the server form and it is prepended to every tool name that server exposes through the `/mcp` and namespace endpoints (e.g. `ha_` turns `get_state` into `ha_get_state`), so tools from different servers can't collide. Calls are routed back to the upstream server using the original, unprefixed name. In a namespace, a tool's name override replaces the prefixed name. Adds a nullable `ToolPrefix` column to `McpServers` (migration `AddServerToolPrefix`).
+
 ### Changed
 
 ### Fixed
